@@ -19,8 +19,8 @@ pdf/
 midi/*
 !midi/README.md
 !midi/demo/
-analysis/
-data/
+/analysis/
+/data/
 
 # machine files
 .DS_Store
