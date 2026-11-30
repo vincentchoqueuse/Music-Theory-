@@ -1,0 +1,28 @@
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+site-dist/
+
+# no papers or other PDFs in the repository (copyright)
+*.pdf
+*.PDF
+
+# literature folder (local only)
+pdf/
+
+# local-only material: third-party MIDI files (some under copyright), datasets,
+# and the reports computed from them. Only the synthetic demo file is kept.
+midi/*
+!midi/README.md
+!midi/demo/
+analysis/
+data/
+
+# machine files
+.DS_Store
+/.vitepress/
+/.claude/
