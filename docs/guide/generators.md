@@ -53,6 +53,8 @@ $$
 x[n-1] = \begin{cases} 1 & \text{if } s[n-2] \le s[n-1] \text{ and } s[n-1] > s[n] , \\ 0 & \text{otherwise.} \end{cases}
 $$
 
+<DetectorDiagram part="tops" />
+
 The answer given at pulse $n$ is about step $n - 1$: the detector knows a
 top one pulse late. The steps are on a circle: before step $0$ comes step
 $N - 1$.
@@ -112,6 +114,8 @@ $$
 
 The decision is then one formula, with no case to list: subtract the level,
 apply the step.
+
+<DetectorDiagram part="gate" />
 
 Start with the simplest case, one sinusoid with $K$ periods. Which level
 gives back the projection of chapter 2? A step $n$ belongs to
