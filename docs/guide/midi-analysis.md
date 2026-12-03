@@ -1,4 +1,4 @@
-# 14. Reading MIDI files
+# 15. Reading MIDI files
 
 The earlier chapters went from a latent to events on a grid. This chapter
 goes backwards: from the events of a file, it estimates the grid, the sets
@@ -33,12 +33,12 @@ $\gamma = 1$ for an exact grid, $0$ for one no better than chance.
 
 ## Step 2: read the sets, bar by bar
 
-With $\hat R$ known, each voice (one instrument, chapter 6) gives one set
+With $\hat R$ known, each voice (one instrument, chapter 7) gives one set
 of occupied steps per cycle. The report writes it as a pattern, with one
 letter per cycle: same letter, same pattern.
 
 `uv run latentgrid demo` writes a synthetic file of eight cycles built only
-from projections: three drum voices (chapter 12), a chord path (chapter 13)
+from projections: three drum voices (chapter 13), a chord path (chapter 14)
 and a low voice. The candidates
 $R = 1, 2, 3$ leave errors of 0.298, 0.105 and 0.083 beat; $R = 4$ leaves
 0.043, so $\hat R = 4$ and $N = 16$. The report, condensed:
@@ -58,7 +58,7 @@ second has two extra events in the last one.
 ## Step 3: an error that repeats is a latent
 
 Here $\gamma$ is only 0.41, although the file is synthetic. The reason is in
-the third voice (`closed hat`, the hi-hat of chapter 12): its events at
+the third voice (`closed hat`, the hi-hat of chapter 13): its events at
 mid-beat were written 0.3 step late on purpose, with a little noise. An
 error that repeats at every beat is not noise, so the mean error is computed
 for each position in the beat. A mean delay $d$, in half beats, cuts the beat into two parts of ratio $(1 + d)/(1 - d)$.
@@ -70,7 +70,7 @@ systematic delay is called *swing*.
 Pitch numbers are read modulo 12. The scale is the shift of $\mathcal M_7$
 that holds most of the sounding time. The piece is then cut into half
 cycles; in each, the notes are replaced by the nearest chord, and the chord
-by its cell (chapter 13). The demo gives $\{0,4,7\}$, $\{0,4,9\}$,
+by its cell (chapter 14). The demo gives $\{0,4,7\}$, $\{0,4,9\}$,
 $\{0,5,9\}$, $\{2,7,11\}$, twice: cells `0 1 2 5`, a loop with $w = 1$.
 
 ## Step 5: when no grid fits

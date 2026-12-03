@@ -1,4 +1,4 @@
-# 11. Random latents
+# 12. Random latents
 
 Until now the latent was exact: $K$ evenly spaced points, projected onto a
 grid of $N$ steps to give the set $\mathcal M_K$ (chapter 2). A human player

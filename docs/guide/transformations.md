@@ -1,7 +1,7 @@
-# 10. Transformations
+# 11. Transformations
 
 Chapter 2 gave a set $\mathcal M_K$ of $K$ points on a grid of $N$ steps, and
-chapter 9 two measures on it. A piece does not repeat one set: it varies
+chapter 10 two measures on it. A piece does not repeat one set: it varies
 it. Which changes keep its character, and which destroy it? This chapter
 changes the set, either directly,
 after the projection (steps 1 to 3), or through its latent, before the
@@ -27,7 +27,7 @@ $\mathcal M_5 = \{0, 3, 6, 10, 13\}$ on $N = 16$, the pattern
 - reflected: the same pattern, which is its own mirror image.
 
 A rotation only changes the position relative to step 0. Over its 16
-rotations this pattern keeps $D = 0$ (chapter 9), while its syncopation $S$
+rotations this pattern keeps $D = 0$ (chapter 10), while its syncopation $S$
 takes every value from 5 to 9.
 
 On the pitch grid a rotation is called a *transposition*: the same set,
@@ -56,7 +56,7 @@ guarantees that two steps never land on the same one: the $N$ steps are only
 reordered.
 
 Multiplication does not keep the gaps, so it does not keep evenness. To
-measure this, use the *evenness* of chapter 8: $\lvert X[K] \rvert$ divided
+measure this, use the *evenness* of chapter 9: $\lvert X[K] \rvert$ divided
 by its largest possible value, between 0 and 1. On $N = 12$ with $h = 7$:
 
 - the block $\{0, 1, \ldots, 6\}$, evenness $0.072$, becomes

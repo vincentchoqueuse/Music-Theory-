@@ -1,6 +1,6 @@
-# 8. The Fourier view
+# 9. The Fourier view
 
-Chapters 2 to 7 built even sets. This chapter goes the other way: given any
+Chapters 2 to 8 built even sets. This chapter goes the other way: given any
 pattern, how even is it, and with which offset? The tool is the Fourier
 transform, which chapter 4 used to split a periodic sound into components,
 now applied to the pattern $x[n]$ of chapter 2 (1 on the occupied
@@ -41,7 +41,7 @@ where $K$ is the current number of events.
 
 <PatternFourier :n="12" init="x.x.xx.x.x.x" />
 
-The seven-event pattern shown is $\mathcal M_7$ of chapter 7: its evenness
+The seven-event pattern shown is $\mathcal M_7$ of chapter 8: its evenness
 is 1. Remove or move a dot and the orange bar drops. Press "make it even"
 and it returns to its maximum.
 

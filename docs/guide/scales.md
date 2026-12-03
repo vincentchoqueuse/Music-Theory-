@@ -1,4 +1,4 @@
-# 7. Nested projections
+# 8. Nested projections
 
 Chapter 4 gave the pitch grid its 12 steps. A piece does not use them all:
 which ones does it keep, and which of those does it play together? This
@@ -70,7 +70,7 @@ holds its seven indices. Try:
   circle the gaps are 4-3-5 three times, 3-4-5 three times and 3-3-6 once.
 - **Four points instead of three**: four kinds of gaps appear.
 - **Move the inner offset slowly**: one point jumps at a time, and each set
-  keeps two points of the previous one. Chapter 13 follows these paths.
+  keeps two points of the previous one. Chapter 14 follows these paths.
 
 ## In music
 

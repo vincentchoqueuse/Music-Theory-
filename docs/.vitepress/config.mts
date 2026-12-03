@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { reviewPlugin } from './review'
 
 // On GitHub Pages the site lives under /<repository>/; the workflow sets BASE. Locally it is '/'.
 const base = process.env.BASE || '/'
@@ -12,6 +13,7 @@ export default defineConfig({
   // build output outside docs/, so that the dev server does not watch (and reload on) it
   outDir: '../site-dist',
   markdown: { math: true },
+  vite: { plugins: [reviewPlugin()] },
   head: [['link', { rel: 'icon', href: `${base}logo.svg` }]],
   themeConfig: {
     logo: '/logo.svg',
@@ -29,38 +31,43 @@ export default defineConfig({
           { text: '3. The time grid', link: '/guide/time-grid' },
           { text: '4. Periodic sounds and scales', link: '/guide/sound' },
           { text: '5. Event generators', link: '/guide/generators' },
+          { text: '6. Oscillators that listen', link: '/guide/oscillators' },
         ],
       },
       {
         text: 'Even structures',
         items: [
-          { text: '6. Several lines on one grid', link: '/guide/euclidean' },
-          { text: '7. Nested projections', link: '/guide/scales' },
-          { text: '8. The Fourier view', link: '/guide/fourier' },
+          { text: '7. Several lines on one grid', link: '/guide/euclidean' },
+          { text: '8. Nested projections', link: '/guide/scales' },
+          { text: '9. The Fourier view', link: '/guide/fourier' },
         ],
       },
       {
         text: 'Departures from evenness',
         items: [
-          { text: '9. Distances to evenness', link: '/guide/tension' },
-          { text: '10. Transformations', link: '/guide/transformations' },
-          { text: '11. Random latents', link: '/guide/stochastic' },
+          { text: '10. Distances to evenness', link: '/guide/tension' },
+          { text: '11. Transformations', link: '/guide/transformations' },
+          { text: '12. Random latents', link: '/guide/stochastic' },
         ],
       },
       {
         text: 'Ensembles',
         items: [
-          { text: '12. Grooves in Fourier space', link: '/guide/grooves' },
-          { text: '13. Paths on the chord circle', link: '/guide/progressions' },
+          { text: '13. Grooves in Fourier space', link: '/guide/grooves' },
+          { text: '14. Paths on the chord circle', link: '/guide/progressions' },
         ],
       },
       {
         text: 'Analysis',
-        items: [{ text: '14. Reading MIDI files', link: '/guide/midi-analysis' }],
+        items: [{ text: '15. Reading MIDI files', link: '/guide/midi-analysis' }],
       },
       {
         text: 'Synthesis',
-        items: [{ text: '15. Projections', link: '/guide/projections' }],
+        items: [{ text: '16. Projections', link: '/guide/projections' }],
+      },
+      {
+        text: 'Appendix',
+        items: [{ text: 'Symbols', link: '/symbols' }],
       },
       {
         text: 'Detailed notes',
@@ -79,6 +86,7 @@ export default defineConfig({
           { text: 'Paths on the chord circle', link: '/notes/progressions-full' },
           { text: 'Reading MIDI files', link: '/notes/midi-analysis-full' },
           { text: 'Projections', link: '/notes/projections-full' },
+          { text: 'How compact is a bar of drums?', link: '/notes/representations' },
         ],
       },
     ],

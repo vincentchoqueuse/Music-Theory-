@@ -63,7 +63,7 @@ This periodicity raises two questions. How should a position be **written**,
 so that the repetition shows? And how should what repeats be **drawn**? The
 next two steps answer them.
 
-## Step 3: writing a position in base $N$
+## Step 3: quotient and remainder
 
 In the figure ($N = 16$, $K = 5$, $\varphi = 0$) the events fall at
 
@@ -71,36 +71,35 @@ $$
 n = 2, 5, 8, 12, 15, \ 18, 21, 24, 28, 31, \ 34, 37, 40, 44, 47 .
 $$
 
-Written this way, the repetition is hidden. Split each position into two
-numbers instead,
+Written this way, the repetition is hidden. Divide each position by $N$,
+keeping whole numbers. Take $n = 37$: 16 fits 2 times in 37, since
+$2 \times 16 = 32$, and 5 are left over. So
+
+$$
+37 = 2 \times 16 + 5 .
+$$
+
+This is the *Euclidean division* of $n$ by $N$. In general
 
 $$
 n = q\,N + r, \qquad 0 \le r < N ,
 $$
 
-where $q$ is the number of periods already completed and $r$, the
-**remainder**, is the position inside the period. The events above all have a remainder in
-$\{2, 5, 8, 12, 15\}$, whatever $q$.
+where the **quotient** $q$ counts the periods already completed and the
+**remainder** $r$ is the position inside the current period.
 
-The split for a few positions, on the two grids used later:
+<DivisionRows />
 
-| $n$ | $N = 12$: $q$, $r$ | $N = 16$: $q$, $r$ |
+The same division for all the events above:
+
+| quotient $q$ | positions $n$ | remainders $r = n - 16\,q$ |
 |---|---|---|
-| 0 | 0, 0 | 0, 0 |
-| 5 | 0, 5 | 0, 5 |
-| 12 | 1, 0 | 0, 12 |
-| 16 | 1, 4 | 1, 0 |
-| 21 | 1, 9 | 1, 5 |
-| 37 | 3, 1 | 2, 5 |
-| 47 | 3, 11 | 2, 15 |
+| 0 | 2, 5, 8, 12, 15 | 2, 5, 8, 12, 15 |
+| 1 | 18, 21, 24, 28, 31 | 2, 5, 8, 12, 15 |
+| 2 | 34, 37, 40, 44, 47 | 2, 5, 8, 12, 15 |
 
-The pair $(q, r)$ is the number $n$ **written in base $N$**: $r$ is its last
-digit, $q$ what comes before. In base $N$, the periodicity is visible at a
-glance: the last digits repeat, only $q$ changes. So $q$ can be dropped, and
-a pattern is fully described by its remainders.
-
-Musicians do not use numbers for $q$ and $r$: they give each remainder a
-**name**. Chapters 3 and 4 give this dictionary, once the two grids are chosen.
+The remainders repeat and only $q$ changes. So $q$ can be dropped: a pattern
+is fully described by its remainders.
 
 ## Step 4: drawing the remainder on a circle
 
@@ -117,20 +116,37 @@ evenly spaced, $N/K$ steps apart, and each event is the first grid step
 after a crossing. The events are therefore $K$ evenly spaced points, each
 sent to a neighbouring grid point.
 
-This gives a direct definition, without the line: place $K$ evenly spaced
-points on the circle and send each one to the nearest grid point. The set
-obtained is written $\mathcal M_K$:
+This gives a direct construction, without the line, in three moves. Take
+$N = 16$, $K = 5$, $\varphi = 0$.
+
+1. **Place $K$ evenly spaced points.** Their spacing is $N/K = 3.2$ steps.
+   Point number $n$ is at $u[n] = \varphi + n\,N/K$, for
+   $n = 0, \ldots, K - 1$.
+2. **Project each point**, as in step 1: $P(u[n])$, with its error
+   $\varepsilon[n]$.
+3. **Gather the results** in a set.
+
+| $n$ | $u[n] = \varphi + n\,N/K$ | $P(u[n])$ | $\varepsilon[n]$ |
+|---|---|---|---|
+| 0 | 0 | 0 | 0 |
+| 1 | 3.2 | 3 | 0.2 |
+| 2 | 6.4 | 6 | 0.4 |
+| 3 | 9.6 | 10 | −0.4 |
+| 4 | 12.8 | 13 | −0.2 |
+
+The set obtained, $\{0, 3, 6, 10, 13\}$, is written $\mathcal M_K$, here
+$\mathcal M_5$. The three moves fit in one line:
 
 $$
 \mathcal M_K = \big\{\, P\big(\varphi + n\,N/K\big) \,\big\}_{n=0}^{K-1}
-\subset \mathbb Z_N ,
-\qquad \lvert \mathcal M_K \rvert = K ,
+\subset \mathbb Z_N .
 $$
 
-where $\lvert\cdot\rvert$ counts the elements of a set and $n$ now numbers
-the $K$ points, $n = 0, \ldots, K - 1$. The offset $\varphi$ turns the set
-around the circle: the events of the staircase are one of these sets. In the
-figure, the regular polygon (orange) becomes a slightly deformed one (blue).
+It has $K$ elements, $\lvert \mathcal M_K \rvert = K$, where
+$\lvert\cdot\rvert$ counts the elements of a set. The offset $\varphi$ turns
+the set around the circle: the events of the staircase are one of these
+sets. In the figure, the regular polygon (orange) becomes a slightly
+deformed one (blue).
 
 <ProjectionCircle :n="16" :k="5" />
 
@@ -147,20 +163,7 @@ per step, as the signal of step 2 did: 1 (or `x`) if $n \in \mathcal M_K$,
 0 (or `.`) otherwise. For $N = 16$, $K = 5$, $\varphi = 0$:
 $\mathcal M_5 = \{0, 3, 6, 10, 13\}$ and $x[n]$ is `x..x..x...x..x..`.
 
-## In music
-
-| set | $\varphi$ | pattern $x[n]$ | known as |
-|---|---|---|---|
-| $\mathcal M_5 \subset \mathbb Z_{16}$ | 0 | `x..x..x...x..x..` | bossa-nova bass drum |
-| $\mathcal M_3 \subset \mathbb Z_{8}$ | 0.3 | `x..x..x.` | tresillo |
-| $\mathcal M_7 \subset \mathbb Z_{12}$ | 0.22 | `x.x.xx.x.x.x` | major scale |
-| $\mathcal M_5 \subset \mathbb Z_{12}$ | −0.35 | `x.x.x..x.x..` | pentatonic scale |
-
-On the time grid such sets are known as *Euclidean rhythms* (Toussaint,
-2005). On the pitch grid they are *scales*: the sets of notes a piece draws
-from. Chapters 3 and 4 explain where the grids of 16 and 12 steps come from.
-
-*Sources. The sets $\mathcal M_K$ are the maximally even sets of <Cite k="clough1991" />, who define them with a floor instead of a rounding; on the time grid they are the Euclidean rhythms of <Cite k="toussaint2005" />. <Cite k="bresenham1965" /> and <Cite k="bjorklund2003" /> compute the same sets with integers only. Added here: the presentation as a projection with an error. Full list in the [references](/references).*
+*Sources. The sets $\mathcal M_K$ are the maximally even sets of <Cite k="clough1991" />, who define them with a floor instead of a rounding; on a grid of time they are the Euclidean rhythms of <Cite k="toussaint2005" />. <Cite k="bresenham1965" /> and <Cite k="bjorklund2003" /> compute the same sets with integers only. Added here: the presentation as a projection with an error. Full list in the [references](/references).*
 
 *The detailed version of this chapter (properties, proofs, drift of the
 offset) is in the [notes](/notes/projection-full).*

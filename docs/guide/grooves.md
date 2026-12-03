@@ -1,34 +1,21 @@
-# 12. Grooves in Fourier space
+# 13. Grooves in Fourier space
 
 Chapter 2 built the set $\mathcal M_K$ by rounding $K$ evenly spaced points,
-and chapter 8 wrote any pattern as a sum of sinusoids. Two things are still
+and chapter 9 wrote any pattern as a sum of sinusoids. Two things are still
 missing: patterns that are not of the form $\mathcal M_K$, and a link
 between the patterns of instruments that play together. This chapter takes
 sinusoids as the latent: one gives $\mathcal M_K$ again, and a few, shared,
 give the patterns of several instruments.
 
-## Step 1: one sinusoid and a threshold
+## Step 1: a level set for $K$ events
 
-Take a sinusoid with $K$ periods over the $N$ steps of the cycle,
-
-$$
-s(t) = \cos\!\big(2\pi K\,(t - \varphi)/N\big) ,
-$$
-
-sampled at the steps, $s[n] = s(n)$. Its crests are at
-$t = \varphi + n\,N/K$: the $K$ evenly spaced points of chapter 2. Apply a
-**threshold** to the samples, $x[n] = 1$ if $s[n] \ge \lambda$, with the
-level $\lambda$ set to let $K$ samples pass. In each period the sample that
-passes is the one nearest the crest, so the events are the crests sent to the
-nearest grid point: the set $\mathcal M_K$.
-
-With $N = 16$, $K = 5$, $\varphi = 0$, the five samples above the threshold
-(dashed line) give $\mathcal M_5 = \{0, 3, 6, 10, 13\}$,
-`x..x..x...x..x..`.
-
-<ThresholdCurve mode="single" :m="5" :k="5" />
-
-Move the crest: the pattern rotates. Try 3 periods and $K = 3$: gaps 5-6-5.
+Chapter 5 placed a sinusoid with $K$ periods per cycle,
+$s(t) = \cos\!\big(2\pi K\,(t - \varphi)/N\big)$, behind a gate,
+$x[n] = 1$ if $s[n] \ge \lambda$, and obtained the set $\mathcal M_K$. There
+the level was fixed and the number of events followed. Here the number of
+events of each instrument is known, so the level is **set to let $K$
+samples pass**: it sits between the $K$-th and the $(K+1)$-th largest
+samples.
 
 ## Step 2: a second sinusoid
 
@@ -64,7 +51,7 @@ appears there:
 
 ## Step 4: two voices, one sinusoid
 
-Two voices (one per instrument, chapter 6) can read the same sinusoid
+Two voices (one per instrument, chapter 7) can read the same sinusoid
 differently. With 2 periods, one voice sets its threshold near the top and
 gets the crests $\{0, 8\}$; the other thresholds from below and gets the
 troughs $\{4, 12\}$.

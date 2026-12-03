@@ -361,3 +361,263 @@ def test_three_sets_of_sounds():
     assert (np.abs(th(j, 1.5)) < 0.05).sum() == 5 and (np.abs(th(j, 1.25)) < 0.05).sum() == 3
     assert np.allclose(np.abs(th(np.arange(12) / 12, 1.5)), 1.6, atol=0.05)
     assert np.allclose(np.abs(th(np.arange(12) / 12, 1.25)), 11.4, atol=0.05)
+
+
+def test_gate_on_one_sinusoid_gives_the_even_set():
+    """Chapter 5: a sinusoid with K periods read at the N steps, behind a level, gives M_K."""
+    from latentgrid.generators import sinusoids, threshold_pattern
+    for n in (8, 12, 16):
+        for k in range(1, n):
+            for phi in (0.013, 0.21, 0.37, 0.62):
+                s = sinusoids(n, [(k, 1.0, phi)])(np.arange(n))
+                top = np.sort(s)[::-1]
+                assert top[k - 1] - top[k] > 1e-9  # a level exists that lets exactly K samples pass
+                x = threshold_pattern(s, 0.5 * (top[k - 1] + top[k]))
+                assert x.sum() == k and is_rotation(x, maximally_even(k, n))
+    s = sinusoids(16, [(5, 1.0, 0.0)])(np.arange(16))
+    assert to_string(threshold_pattern(s, 0.5)) == "x..x..x...x..x.."
+    assert [int(threshold_pattern(s, lam).sum()) for lam in (0.0, 0.2, 0.5, 0.95)] == [8, 7, 5, 1]
+
+
+def test_top_detector():
+    """Chapter 5: the two-state detector of tops gives M_K from one sinusoid, with no level, for K < N/2."""
+    from latentgrid.generators import sinusoids, top_pattern
+    for n in (8, 12, 16):
+        for k in range(1, (n + 1) // 2):
+            for phi in (0.0, 0.013, 0.21, 0.37, 0.5, 0.62):
+                s = np.cos(2 * np.pi * k * (np.arange(n) - phi) / n)
+                x = top_pattern(s)
+                assert x.sum() == k and is_rotation(x, maximally_even(k, n)), (n, k, phi)
+                assert not np.any(x & np.roll(x, 1))  # never two neighbours
+    n = np.arange(16)
+    assert to_string(top_pattern(np.cos(2 * np.pi * 5 * n / 16))) == "x..x..x...x..x.."
+    s = np.cos(2 * np.pi * 5 * n / 16) + 0.6 * np.cos(2 * np.pi * 2 * (n - 0.8) / 16)
+    got = [to_string(top_pattern(s, lam)) for lam in (-9, 0.6, 1.0, 1.4)]
+    assert got == ["x..x...x..x..x..", "x..x......x.....", "x.........x.....", "x..............."]
+    assert to_string(top_pattern([0, 1, 1, 0, 0, 2, 0, 0])) == "..x..x.."  # flat top: its last step
+
+
+def test_top_detector_follows_its_equations():
+    """Chapter 5, step 2: d[n] = +1 / -1 / d[n-1], and x[n-1] = 1 if d[n-1] = +1 and s[n] < s[n-1].
+
+    Checked against the definition of a top written without a state: a step whose next sample
+    is lower and whose nearest different sample before it is lower too.
+    """
+    from latentgrid.generators import top_pattern
+    rng = np.random.default_rng(0)
+
+    def by_equations(s, lam=-np.inf):
+        n = len(s)
+        d = -1
+        for c in range(n):  # one turn to reach the periodic state
+            d = 1 if s[c] > s[c - 1] else -1 if s[c] < s[c - 1] else d
+        x = np.zeros(n, dtype=int)
+        for c in range(n):
+            if d == 1 and s[c] < s[c - 1] and s[c - 1] >= lam:
+                x[(c - 1) % n] = 1
+            d = 1 if s[c] > s[c - 1] else -1 if s[c] < s[c - 1] else d
+        return x
+
+    def by_definition(s, lam=-np.inf):
+        n = len(s)
+        x = np.zeros(n, dtype=int)
+        for m in range(n):
+            before = next((s[(m - q) % n] for q in range(1, n) if s[(m - q) % n] != s[m]), None)
+            if before is not None and before < s[m] and s[(m + 1) % n] < s[m] and s[m] >= lam:
+                x[m] = 1
+        return x
+
+    for trial in range(2000):
+        n = int(rng.integers(3, 25))
+        s = rng.integers(0, 4, n).astype(float) if trial % 2 else rng.standard_normal(n)  # with and without ties
+        lam = -np.inf if trial % 3 else float(rng.uniform(-1, 2))
+        x = top_pattern(s, lam)
+        assert np.array_equal(x, by_equations(s, lam)), (s, lam)
+        assert np.array_equal(x, by_definition(s, lam)), (s, lam)
+        assert not np.any(x & np.roll(x, 1))
+    assert top_pattern(np.ones(8)).sum() == 0  # a constant has no top
+    # one sinusoid, fine sweep of the phase: always the projection of the K crests
+    for n in (8, 12, 16):
+        for k in range(1, (n + 1) // 2):
+            for phi in np.linspace(0, n / k, 201)[:-1] + 1e-4:
+                s = np.cos(2 * np.pi * k * (np.arange(n) - phi) / n)
+                want = np.zeros(n, dtype=int)
+                want[np.floor(phi + np.arange(k) * n / k + 0.5).astype(int) % n] = 1
+                assert np.array_equal(top_pattern(s), want), (n, k, phi)
+
+
+def test_state_space_form_of_the_chain():
+    """Chapter 5, step 1: s[n] = A s[n-1] gives the samples of the sinusoid; the decisions read its first entry."""
+    from latentgrid.generators import sinusoid_state, top_pattern, threshold_pattern
+    for n, k, phi in [(16, 5, 0.0), (16, 5, 0.37), (12, 5, 0.2), (16, 3, 1.1), (12, 7, 0.0)]:
+        a, state = sinusoid_state(k, n, phi)
+        s = []
+        for _ in range(n):
+            s.append(state[0])
+            state = a @ state
+        want = np.cos(2 * np.pi * k * (np.arange(n) - phi) / n)
+        assert np.allclose(s, want)
+        assert np.allclose(state, sinusoid_state(k, n, phi)[1])  # after N steps the state is back
+        if k < n / 2:
+            assert np.array_equal(top_pattern(np.array(s)), top_pattern(want))
+    a, state = sinusoid_state(5, 16)
+    s = np.array([(np.linalg.matrix_power(a, m) @ state)[0] for m in range(16)])
+    assert to_string(top_pattern(s)) == "x..x..x...x..x.."
+    assert to_string(threshold_pattern(s, 0.5)) == "x..x..x...x..x.."
+    # the clock as a sinusoid: the crests of cos(2 pi t) are the integers, so the nearest crest is P(u)
+    t = np.linspace(0, 16, 16 * 200, endpoint=False)
+    c = np.cos(2 * np.pi * t)
+    crests = t[(c > np.roll(c, 1)) & (c >= np.roll(c, -1))]
+    assert np.allclose(crests, np.arange(16))
+
+
+def test_weights_are_counts_of_clocks():
+    """Chapter 16, step 5: weight of a step = number of clocks with a crest on it (the count, not the sum)."""
+    from latentgrid.pattern import metric_weights
+    for n, div in [(16, [2, 2, 2, 2]), (12, [2, 2, 3]), (12, [3, 2, 2]), (12, [2, 3, 2]), (8, [2, 2, 2]), (9, [3, 3])]:
+        clocks = list(np.cumprod([1] + div))  # periods per cycle, slow to fast
+        r = np.arange(n)
+        count = sum(((r * m) % n == 0).astype(int) for m in clocks)
+        assert np.array_equal(count - count.max(), metric_weights(n, div)), (n, div)
+    count16 = sum(((np.arange(16) * m) % 16 == 0).astype(int) for m in (1, 2, 4, 8, 16))
+    assert list(count16[[0, 8, 4, 2, 1]] - 1) == [4, 3, 2, 1, 0]
+    assert sorted(np.cumprod([1, 2, 2, 3])) == [1, 2, 4, 12] and sorted(np.cumprod([1, 3, 2, 2])) == [1, 3, 6, 12]
+    total = sum(np.cos(2 * np.pi * m * np.arange(16) / 16) for m in (1, 2, 4, 8, 16))
+    assert total[1] > total[6]  # the sum ranks odd step 1 above even step 6: it is not the weight
+
+
+def test_window_top_detector():
+    """Chapter 5, step 2: three samples in a row, s[n-2] <= s[n-1] > s[n]; the product of differences says the same."""
+    from latentgrid.generators import top_pattern, window_top_pattern
+    for n in (8, 12, 16):
+        for k in range(1, (n + 1) // 2):
+            for phi in list(np.linspace(0, n / k, 400, endpoint=False)) + [0.5, 1.5]:
+                s = np.round(np.cos(2 * np.pi * k * (np.arange(n) - phi) / n), 12)
+                x = window_top_pattern(s)
+                assert np.array_equal(x, top_pattern(s)), (n, k, phi)
+                assert x.sum() == k and is_rotation(x, maximally_even(k, n))
+    rng = np.random.default_rng(1)
+    for _ in range(2000):
+        s = rng.standard_normal(int(rng.integers(3, 25)))
+        lam = float(rng.uniform(-1, 2))
+        x = window_top_pattern(s, lam)
+        assert np.array_equal(x, top_pattern(s, lam))
+        before, after = s - np.roll(s, 1), np.roll(s, -1) - s
+        assert np.array_equal(window_top_pattern(s), ((before * after <= 0) & (after < 0)).astype(int))
+        assert np.array_equal(window_top_pattern(-s), ((before * after <= 0) & (after > 0)).astype(int))  # bottoms
+    n = np.arange(16)
+    assert to_string(window_top_pattern(np.cos(2 * np.pi * 5 * n / 16))) == "x..x..x...x..x.."
+    s = np.cos(2 * np.pi * 5 * n / 16) + 0.6 * np.cos(2 * np.pi * 2 * (n - 0.8) / 16)
+    got = [to_string(window_top_pattern(s, lam)) for lam in (-9, 0.6, 1.0, 1.4)]
+    assert got == ["x..x...x..x..x..", "x..x......x.....", "x.........x.....", "x..............."]
+    assert to_string(window_top_pattern(np.cos(2 * np.pi * 5 * np.arange(12) / 12))) == "x.x..x.x..x."
+    assert to_string(window_top_pattern([3, 2, 2, 1, 0, 1])) == "x.x..." and to_string(top_pattern([3, 2, 2, 1, 0, 1])) == "x....."
+
+
+def test_oscillator_bank_is_a_comb():
+    """All the frequencies with equal gains: the bank says 'the same step, one cycle before, two cycles before...'."""
+    from latentgrid.oscillators import forecasts
+    rng = np.random.default_rng(0)
+    n, rho = 16, 0.97
+    x = (rng.random(5 * n) < 0.3).astype(float)
+    f = forecasts(x, n, rho)  # k = 0..8; k and n - k give the same real part
+    total = f[:, 0] + 2 * f[:, 1:8].sum(1) + f[:, 8]
+    want = np.array([n * sum(rho ** (n * c - 1) * x[t - n * c] for c in range(1, 6) if t - n * c >= 0) for t in range(len(x))])
+    assert np.allclose(total, want)
+
+
+def test_one_oscillator_remembers_the_even_set():
+    """Chapter 5 as a special case: one oscillator, no damping, charged by M_K, forecasts its K events."""
+    from latentgrid.oscillators import forecasts
+    for n, k in [(16, 5), (16, 3), (12, 5), (16, 7)]:
+        e = maximally_even(k, n)
+        f = forecasts(np.tile(e, 4), n, 1.0, ks=[k])[-n:, 0]
+        assert set(np.argsort(-f)[:k]) == set(np.flatnonzero(e)), (n, k)
+
+
+def test_oscillator_model_learns_and_holds_a_rhythm():
+    from latentgrid.oscillators import OscillatorModel
+    rng = np.random.default_rng(1)
+    bars = [np.array([[c == "x" for c in p] for p in pats], float).T for pats in (
+        ("x.......x.x.....", "....x.......x...", "x.x.x.x.x.x.x.x."),
+        ("x..x..x...x..x..", "....x.......x...", "x...x...x...x..."),
+        ("x...x...x...x...", "....x..x....x...", "..x...x...x...x."))]
+    def piece(bar):
+        X = np.tile(bar, (24, 1))
+        flip = rng.random(X.shape) < 0.03
+        return np.abs(X - flip)
+    train = [piece(b) for b in bars for _ in range(3)]
+    model = OscillatorModel().fit(train)
+    bits = model.code_length([piece(b) for b in bars])
+    assert bits.shape == (3,) and (bits < 8).all()  # 16 bits per part without a model
+    for b in bars:
+        assert model.holds(b).all()
+    out = model.run(np.tile(bars[0], (4, 1)), 2, hard=False, temperature=0.5, rng=np.random.default_rng(2))
+    assert out.shape == (32, 3) and set(np.unique(out)) <= {0.0, 1.0}
+
+
+def test_oscillator_machine_of_chapter_6():
+    """Every number of chapter 6 that does not need recordings."""
+    from latentgrid.oscillators import drive, fewest_oscillators, half_life, holds_pattern, play
+    P = lambda s: np.array([c == "x" for c in s], int)
+    bossa = P("x..x..x...x..x..")
+    rho = half_life(16)
+    assert round(rho, 3) == 0.979 and abs(rho ** 32 - 0.5) < 1e-12
+
+    def distance(pattern, k, cycles=3):
+        z = 0j
+        for t in range(cycles * 16):
+            z = rho * np.exp(2j * np.pi * k / 16) * z + pattern[t % 16]
+        return abs(z)
+
+    assert round(distance(bossa, 5), 2) == 7.81 and round(distance(bossa, 1), 2) == 0.62
+    # the excitation settles: one cycle keeps rho^16 of the distance and the five pushes add 3.54
+    assert [round(distance(bossa, 5, c), 2) for c in (1, 2, 3, 4, 8, 60)] == [3.54, 6.04, 7.81, 9.06, 11.33, 12.08]
+    assert round(rho ** 16, 3) == 0.707 and round(distance(bossa, 5, 1) / (1 - rho ** 16), 2) == 12.08
+    assert [round(distance(bossa, 5, c) - distance(bossa, 5, c - 1), 2) for c in (2, 3, 4)] == [2.50, 1.77, 1.25]
+    z, late = 0j, []
+    for step in range(60 * 16):
+        z = rho * np.exp(2j * np.pi * 5 / 16) * z + bossa[step % 16]
+        late.append(abs(z))
+    assert round(min(late[-16:]), 2) == 11.94 and round(max(late[-16:]), 2) == 12.93 and round(late[-1], 2) == 12.08
+    # all the oscillators: the same step in the cycles before
+    x = np.tile(bossa, 6).astype(float)
+    want = np.array([(1 - rho ** 16) * sum(rho ** (16 * (c - 1)) * x[t - 16 * c] for c in range(1, 7) if t >= 16 * c) for t in range(len(x))])
+    assert np.allclose(drive(x), want)
+    # a few oscillators
+    y = drive(np.tile(bossa, 12), ks=[0, 5])[-16:]
+    assert [round(v, 2) for v in y[bossa == 1]] == [0.95, 0.91, 0.79, 0.75, 0.90] and round(y[7], 2) == 0.59 and round(y[9], 2) == 0.62
+    assert not holds_pattern(bossa, [0, 5]) and holds_pattern(bossa, [0, 5, 6])
+    # one cycle of the decision, after four cycles heard
+    y = drive(np.tile(bossa, 5), ks=[0, 5, 6])[-16:]
+    assert [round(float(v), 2) + 0.0 for v in y] == [0.98, -0.12, -0.05, 0.90, -0.02, 0.04, 0.65, 0.21, 0.08, 0.36, 0.54, 0.03, 0.03, 0.92, -0.08, -0.09]
+    assert np.array_equal(play(bossa, [0, 5, 6], 4, 1), bossa)
+    assert round(float(drive(np.tile(bossa, 5), ks=[0, 5])[-16:][9]), 2) == 0.52
+    assert np.array_equal(play(bossa, [0, 5], 4, 1), P("x..x..x..xx..x.."))
+    # listening time
+    for heard, value, joins in ((1, 0.29, False), (2, 0.50, True), (3, 0.65, True)):
+        assert round(drive(np.tile(bossa, heard + 1))[-16:][0], 2) == value
+        assert np.array_equal(play(bossa, None, heard, 1), bossa) == joins
+    table = {"x...x...x...x...": (0, 4), "x.x.x.x.x.x.x.x.": (0, 8), "....x.......x...": (0, 2, 4), "x..x..x...x..x..": (0, 5, 6),
+             "x..x...x..x.x...": (0, 5, 7), "x..x..x...x.x...": (0, 3, 5, 7), "x..x..x...xx....": (0, 2, 3, 5, 6)}
+    for s, ks in table.items():
+        assert fewest_oscillators(P(s)) == ks, s
+    rng = np.random.default_rng(0)
+    sizes = [len(fewest_oscillators(np.isin(np.arange(16), rng.choice(16, 5, replace=False)).astype(int))) for _ in range(200)]
+    assert (sizes.count(3), sizes.count(4), sum(v >= 5 for v in sizes)) == (16, 61, 123)
+
+
+def test_projection_is_a_gate_on_one_sinusoid():
+    """Chapter 5, step 4: M_K = {n : cos(2 pi K (n - phi) / N) >= cos(pi K / N)}."""
+    from latentgrid.generators import projection_level, threshold_pattern
+    from latentgrid.grid import maximally_even
+    assert round(projection_level(5, 16), 3) == 0.556 and round(projection_level(7, 12), 3) == -0.259
+    rng = np.random.default_rng(0)
+    for n in (12, 16):
+        steps = np.arange(n)
+        for k in range(1, n + 1):
+            for phi in rng.uniform(0, n, 200):
+                gate = threshold_pattern(np.cos(2 * np.pi * k * (steps - phi) / n), projection_level(k, n))
+                assert np.array_equal(gate, maximally_even(k, n, phi)), (n, k, phi)
+    s = np.cos(2 * np.pi * 5 * np.arange(16) / 16)
+    assert "".join("x" if v else "." for v in threshold_pattern(s, projection_level(5, 16))) == "x..x..x...x..x.."

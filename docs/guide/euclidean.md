@@ -1,4 +1,4 @@
-# 6. Several lines on one grid
+# 7. Several lines on one grid
 
 Chapter 2 projected one line onto the grid and obtained one set of events,
 $\mathcal M_K$. Music rarely plays one thing at a time. This chapter puts
@@ -65,7 +65,7 @@ Things to try:
 
 On the time grid, rotation is not neutral. The cycle has a first step, which
 the listener feels as its start, so two rotations of the same set are heard
-as different patterns. Chapter 9 measures this.
+as different patterns. Chapter 10 measures this.
 
 ## In music
 

@@ -38,6 +38,17 @@ def sinusoids(n: int, comps: Sequence[tuple[float, float, float]]) -> Signal:
     return s
 
 
+def sinusoid_state(k: float, n: int, phi: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """State-space form of s[t] = cos(2 pi k (t - phi) / n): returns (A, s0) with s[t] = A s[t-1].
+
+    The state is [cos w(t - phi), sin w(t - phi)], w = 2 pi k / n; A is the rotation by w and
+    s0 the state at t = 0. The sample is the first entry of the state.
+    """
+    w = 2 * np.pi * k / n
+    a = np.array([[np.cos(w), -np.sin(w)], [np.sin(w), np.cos(w)]])
+    return a, np.array([np.cos(w * phi), -np.sin(w * phi)])
+
+
 def _dense(s: Signal, n: int, oversample: int) -> tuple[np.ndarray, np.ndarray]:
     t = np.arange(n * oversample + 1) / oversample
     return t, s(t)
@@ -94,9 +105,54 @@ def top_k_pattern(samples, k: int) -> np.ndarray:
     return out
 
 
+def top_pattern(samples, level: float = -np.inf) -> np.ndarray:
+    """Indicator of the tops of a periodic sequence of samples, found by a two-state detector.
+
+    The detector reads the samples in order and keeps one state, rising or falling: rising after
+    a sample higher than the previous one, falling after a lower one, unchanged after an equal
+    one. When it goes from rising to falling, the previous step was a top; the top is an event
+    if its sample reaches `level`. On a flat top the event is the last step of the flat (ties go
+    up). A top needs a lower sample on each side, so two events are never neighbours.
+    """
+    s = np.asarray(samples, dtype=float)
+    n = len(s)
+    out = np.zeros(n, dtype=int)
+    rising = False
+    for c in range(2 * n):  # first turn: sets the state; second turn: writes the events
+        d = s[c % n] - s[(c - 1) % n]
+        if d > 0:
+            rising = True
+        elif d < 0:
+            if rising and c >= n and s[(c - 1) % n] >= level:
+                out[(c - 1) % n] = 1
+            rising = False
+    return out
+
+
+def window_top_pattern(samples, level: float = -np.inf) -> np.ndarray:
+    """Indicator of the tops of a periodic sequence, from a window of three samples.
+
+    Step m is a top if s[m-1] <= s[m] > s[m+1], and an event if s[m] also reaches `level`.
+    The memory is the last two samples. Same result as `top_pattern`, except on a flat inside
+    a descent (3, 2, 2, 1), which this rule takes for a top.
+    """
+    s = np.asarray(samples, dtype=float)
+    return ((np.roll(s, 1) <= s) & (s > np.roll(s, -1)) & (s >= level)).astype(int)
+
+
 def threshold_pattern(samples, level: float = 0.0) -> np.ndarray:
     """Indicator of the samples at or above `level`."""
     return (np.asarray(samples, dtype=float) >= level).astype(int)
+
+
+def projection_level(k: int, n: int) -> float:
+    """Level of the gate that makes one sinusoid with k periods give the projection of chapter 2.
+
+    A step m holds a point of M_k when an even point phi + i n/k is within half a step of it, i.e. when
+    the phase k (m - phi) / n is within k / (2n) of an integer: cos(2 pi k (m - phi) / n) >= cos(pi k / n).
+    (Exact unless an even point falls exactly half-way between two steps: the gate then keeps both.)
+    """
+    return float(np.cos(np.pi * k / n))
 
 
 def firing_probability(samples, level: float = 0.0, slope: float = 4.0) -> np.ndarray:

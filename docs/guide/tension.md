@@ -1,4 +1,4 @@
-# 9. Distances to evenness
+# 10. Distances to evenness
 
 Chapter 2 built the most even way to place $K$ points on a grid of $N$
 steps: the set $\mathcal M_K$. Real patterns are rarely that even, and part

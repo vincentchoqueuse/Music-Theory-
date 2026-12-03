@@ -8,6 +8,7 @@ const props = withDefaults(defineProps<{
   mode?: Mode; n?: number; m?: number; offset?: number; k?: number
   m2?: number; amp2?: number; offset2?: number; kBottom?: number
   r?: number; disp?: number; psi?: number; am?: number; q?: number; chi?: number
+  tops?: boolean // decision = detector of tops on three samples (port of latentgrid.generators.window_top_pattern), with a level
   level?: number // if given: fixed threshold level (the number of events follows); else the level is set to keep K events
 }>(), { mode: 'single', n: 16, m: 5, offset: 0, m2: 8, amp2: 0.4, offset2: 0, kBottom: 2, r: 2, disp: 0, psi: 0, am: 0, q: 1, chi: 0 })
 
@@ -50,7 +51,17 @@ function topK(vals: number[], kk: number) {
   const thr = kk > 0 && kk < n ? (sorted[kk - 1] + sorted[kk]) / 2 : NaN
   return { p, thr, tie: kk > 0 && kk < n && Math.abs(sorted[kk - 1] - sorted[kk]) < 1e-9 }
 }
-const top = computed(() => (fixed
+// detector of tops on three samples: step m is an event if v[m-1] <= v[m] > v[m+1] and v[m] reaches the
+// level (port of window_top_pattern). dir: sign of the difference v[m] - v[m-1], drawn as an arrow.
+const states = computed(() => {
+  const v = samples.value
+  const dir = v.map((x, m) => Math.sign(x - v[(m - 1 + n) % n]))
+  const p = v.map((x, m) => (v[(m - 1 + n) % n] <= x && x > v[(m + 1) % n] && x >= lam.value ? 1 : 0))
+  return { dir, p }
+})
+const top = computed(() => (props.tops
+  ? { p: states.value.p, thr: lam.value, tie: false }
+  : fixed
   ? { p: samples.value.map((v) => (v >= lam.value ? 1 : 0)), thr: lam.value, tie: false }
   : topK(samples.value, Math.min(k.value, n))))
 const count = computed(() => top.value.p.reduce((a: number, b: number) => a + b, 0))
@@ -152,7 +163,7 @@ function beep(time: number, kind: 'low' | 'click' | 'noise') {
     <div class="controls">
       <label>{{ mode === 'sum' ? 'wave 1: ' : '' }}frequency <i>k</i> <input type="range" min="1" :max="n / 2" v-model.number="m" style="width:70px" /> {{ m }}</label>
       <label>crest at step <input type="range" min="0" :max="n / m" step="0.05" v-model.number="offset" style="width:90px" /> {{ offset.toFixed(2) }}</label>
-      <label v-if="fixed">threshold <i>λ</i> <input type="range" min="-1.5" max="1.5" step="0.01" v-model.number="lam" style="width:110px" /> {{ lam.toFixed(2) }}</label>
+      <label v-if="fixed">{{ tops ? 'level' : 'threshold' }} <i>λ</i> <input type="range" min="-1.5" max="1.5" step="0.01" v-model.number="lam" style="width:110px" /> {{ lam.toFixed(2) }}</label>
       <label v-else>{{ mode === 'pair' ? 'crests: ' : '' }}threshold set for <i>K</i> = <input type="range" min="0" :max="n" v-model.number="k" style="width:80px" /> {{ k }}<span v-if="mode === 'pair'" class="tr">(kick)</span></label>
       <template v-if="mode === 'sum' || mode === 'pair'">
         <label>{{ mode === 'sum' ? 'wave 2: ' : 'add ' }}frequency <i>k</i>′ <input type="range" min="1" :max="n / 2" v-model.number="m2" style="width:70px" /> {{ m2 }}</label>
@@ -170,17 +181,17 @@ function beep(time: number, kind: 'low' | 'click' | 'noise') {
       </template>
       <button @click="play">▶ play</button>
     </div>
-    <svg :viewBox="`0 0 ${W} ${H + (bottom ? 70 : 44)}`" :width="W" :height="H + (bottom ? 70 : 44)">
+    <svg :viewBox="`0 0 ${W} ${H + (bottom || tops ? 70 : 44)}`" :width="W" :height="H + (bottom || tops ? 70 : 44)">
       <line v-for="t in n + 1" :key="'v' + t" :x1="sx(t - 1)" y1="4" :x2="sx(t - 1)" :y2="H - 4"
         stroke="var(--vp-c-divider)" stroke-width="0.5" />
       <line :x1="X0" :y1="H / 2" :x2="W - X0" :y2="H / 2" stroke="var(--lg-grid)" stroke-width="0.6" />
       <path v-if="carrierPath" :d="carrierPath" fill="none" stroke="var(--lg-grid)" stroke-dasharray="3 4" stroke-width="1.2" />
       <path v-if="mode === 'warp' && am > 0" :d="envPath" fill="none" stroke="var(--vp-c-text-3)" stroke-dasharray="1 3" stroke-width="1.5" />
       <path :d="path" fill="none" stroke="var(--lg-latent)" stroke-width="2" />
-      <line v-if="!isNaN(top.thr)" :x1="X0" :y1="sy(top.thr)" :x2="W - X0" :y2="sy(top.thr)"
+      <line v-if="!isNaN(top.thr) && !(tops && lam <= -1.5)" :x1="X0" :y1="sy(top.thr)" :x2="W - X0" :y2="sy(top.thr)"
         stroke="var(--lg-onset)" stroke-dasharray="6 4" />
-      <text v-if="!isNaN(top.thr)" :x="W - X0" :y="sy(top.thr) - 4" font-size="11" text-anchor="end" fill="var(--lg-onset)">
-        {{ fixed ? `threshold λ = ${lam.toFixed(2)}: ${count} events` : `threshold λ, set to keep K = ${k} events` }}</text>
+      <text v-if="!isNaN(top.thr) && !(tops && lam <= -1.5)" :x="W - X0" :y="sy(top.thr) - 4" font-size="11" text-anchor="end" fill="var(--lg-onset)">
+        {{ tops ? `level λ = ${lam.toFixed(2)}: ${count} tops reach it` : fixed ? `threshold λ = ${lam.toFixed(2)}: ${count} events` : `threshold λ, set to keep K = ${k} events` }}</text>
       <template v-if="bottom && !isNaN(bottom.thr)">
         <line :x1="X0" :y1="sy(bottom.thr)" :x2="W - X0" :y2="sy(bottom.thr)" stroke="var(--vp-c-text-2)" stroke-dasharray="6 4" />
         <text :x="W - X0" :y="sy(bottom.thr) + 13" font-size="11" text-anchor="end" fill="var(--vp-c-text-2)">
@@ -196,11 +207,18 @@ function beep(time: number, kind: 'low' | 'click' | 'noise') {
         <rect :x="sx(t) - cellW / 2 + 2" :y="H + 8" :width="cellW - 4" height="16" rx="3"
           :fill="b ? 'var(--lg-onset)' : 'var(--vp-c-bg)'" stroke="var(--vp-c-divider)" />
       </g>
+      <g v-if="tops">
+        <text :x="X0 - 14" :y="H + 21" font-size="10" fill="var(--vp-c-text-2)">x</text>
+        <text v-for="(u, t) in states.dir" :key="'s' + t" :x="sx(t)" :y="H + 48" font-size="14" text-anchor="middle"
+          :fill="u > 0 ? 'var(--lg-latent)' : 'var(--vp-c-text-3)'">{{ u > 0 ? '↗' : u < 0 ? '↘' : '→' }}</text>
+      </g>
       <g v-if="bottom">
         <rect v-for="(b, t) in bottom.p" :key="'q' + t" :x="sx(t) - cellW / 2 + 2" :y="H + 34" :width="cellW - 4" height="16" rx="3"
           :fill="b ? 'var(--vp-c-text-2)' : 'var(--vp-c-bg)'" stroke="var(--vp-c-divider)" />
       </g>
     </svg>
+    <div v-if="tops" class="caption">Arrows: the sample of each step compared with the one before, higher (↗) or lower (↘). An event is
+      written at a step that is not below the one before and is above the next one, if its sample reaches the level λ.</div>
     <div class="readout">
       <div>{{ mode === 'pair' ? 'crests ' : 'x[n]    ' }}<span class="pattern">{{ toString(top.p) }}</span>  {{ describe(top.p) }}<template v-if="top.tie"> · (tie at the threshold)</template><span v-if="mode === 'pair'" class="tr">  (kick)</span></div>
       <div v-if="bottom">troughs <span class="pattern">{{ toString(bottom.p) }}</span>  {{ describe(bottom.p) }}<span class="tr">  (snare)</span></div>

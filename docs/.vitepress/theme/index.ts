@@ -1,4 +1,15 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
+import DivisionRows from './components/DivisionRows.vue'
+import ClassicRhythms from './components/ClassicRhythms.vue'
+import GateDiagram from './components/GateDiagram.vue'
+import OscillatorListen from './components/OscillatorListen.vue'
+import OscillatorLoop from './components/OscillatorLoop.vue'
+import OscillatorMoves from './components/OscillatorMoves.vue'
+import BankDiagram from './components/BankDiagram.vue'
+import OscillatorBank from './components/OscillatorBank.vue'
+import OscillatorMachine from './components/OscillatorMachine.vue'
+import ReviewMode from './components/ReviewMode.vue'
 import type { Theme } from 'vitepress'
 import './custom.css'
 import ProjectionCircle from './components/ProjectionCircle.vue'
@@ -40,7 +51,18 @@ import ScaleCircle from './components/ScaleCircle.vue'
 
 export default {
   extends: DefaultTheme,
+  // review mode (select a passage and comment it): on the dev server only, never in the built site
+  Layout: () => h(DefaultTheme.Layout, null, { 'layout-bottom': () => (import.meta.env.DEV ? h(ReviewMode) : null) }),
   enhanceApp({ app }) {
+    app.component('DivisionRows', DivisionRows)
+    app.component('GateDiagram', GateDiagram)
+    app.component('OscillatorListen', OscillatorListen)
+    app.component('OscillatorLoop', OscillatorLoop)
+    app.component('OscillatorMoves', OscillatorMoves)
+    app.component('BankDiagram', BankDiagram)
+    app.component('OscillatorBank', OscillatorBank)
+    app.component('OscillatorMachine', OscillatorMachine)
+    app.component('ClassicRhythms', ClassicRhythms)
     app.component('ProjectionCircle', ProjectionCircle)
     app.component('PatternFourier', PatternFourier)
     app.component('StochasticGrid', StochasticGrid)

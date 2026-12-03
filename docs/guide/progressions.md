@@ -1,6 +1,6 @@
-# 13. Paths on the chord circle
+# 14. Paths on the chord circle
 
-Chapter 7 built a scale $\mathcal M_7 \subset \mathbb Z_{12}$ and, inside it,
+Chapter 8 built a scale $\mathcal M_7 \subset \mathbb Z_{12}$ and, inside it,
 a set of 3 of its 7 elements. That is one chord, and a piece plays many,
 one after the other: how to describe their succession with the same model?
 This chapter moves the offset of that small set: it changes one element at a time, and a piece becomes a path.
@@ -18,7 +18,7 @@ $$
 $$
 
 For $\theta = -1/3$ this is $\{0, 2, 4\}$: every other degree. The notes
-heard are $m[\mathcal M_3(\theta)]$ on the 12 steps (chapter 7).
+heard are $m[\mathcal M_3(\theta)]$ on the 12 steps (chapter 8).
 
 ## Step 2: seven cells
 
@@ -83,7 +83,7 @@ from 86 % to 47 %.
 
 Some chords are not in the scale of their song but in a neighbouring one:
 $\mathcal M_7$ with its offset moved, which lowers or raises one note
-(chapter 7).
+(chapter 8).
 
 <BillboardCharts chart="outer" />
 

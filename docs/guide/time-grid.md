@@ -4,7 +4,7 @@ Chapter 2 defined the projection $P(u)$ onto a uniform grid and its error
 $\varepsilon$, on abstract values. Music places events on two axes: **when**
 a sound happens, and **how high** it is. Each axis needs its grid, and a
 grid has a size: how many steps, and why that number? This chapter answers
-for time, by building the grid from halvings; chapters 4 and 4 answer for
+for time, by building the grid from halvings; chapter 4 answers for
 frequency. No musical knowledge is assumed.
 
 ## Step 1: a uniform grid on time
@@ -76,7 +76,7 @@ durations that can start there on its own grid: a half note on step 8, a
 quarter note on steps 4 and 12, and so on.
 
 An event on a light step, with silence on the heavier step that follows, is
-a *syncopation*; chapter 9 measures it with these weights.
+a *syncopation*; chapter 10 measures it with these weights.
 
 Other cycles are cut with other bases. A cycle of 12 steps can be
 $2 \cdot 2 \cdot 3$ or $3 \cdot 2 \cdot 2$: same steps, different weights.
@@ -105,26 +105,22 @@ $\{0, 4, 7, 10, 13\}$, with gaps 4, 3, 3, 3, 3, and the rhythm leaves the
 beats. Try $K = 3$ and $K = 7$. The offset $\varphi$ rotates the rhythm
 around the cycle.
 
-Rhythms obtained this way are called *Euclidean rhythms*; many traditional
-rhythms are of this form (Toussaint, 2005).
+Rhythms obtained this way are called *Euclidean rhythms*.
 
 The time axis now has its grid, a circle of 16 steps, each with a weight,
 and its first patterns.
 
-## In music
+## In music: the classic rhythms
 
-| object | known as |
-|---|---|
-| one cycle of 16 steps | one bar of 4/4 in sixteenth notes |
-| $q$ and $r$ in $n = 16\,q + r$ | the bar number and the step in the bar |
-| number of final zeros of $r$ in base 2 | metric weight: strong beat, weak beat, off-beat |
-| place values 16, 8, 4, 2, 1 of the binary digits | whole, half, quarter, eighth, sixteenth note |
-| a duration $2^a + 2^{a-1}$ | a dotted note |
-| the list of bases, $2 \cdot 2 \cdot 2 \cdot 2$ or $2 \cdot 2 \cdot 3$ | the metre (4/4, 6/8, 3/4) |
-| $\mathcal M_K \subset \mathbb Z_{16}$ | a Euclidean rhythm |
-| `x...x...x...x...` / `x..x..x...x.x...` | four on the floor / son clave |
-| $\varepsilon$ on the time axis | micro-timing |
+Many traditional rhythms are exactly such even sets, as <Cite k="toussaint2005" />
+showed: the *tresillo* and the *cinquillo* of Cuba (3 and 5 events on 8
+steps), the *bembé* bell of West Africa (7 on 12), the *bossa nova* (5 on
+16). Others are an even set with one or two events moved by one step: the
+*son* and *rumba* claves, *gahu*, *shiko*, *soukous*, the five-event
+rhythms on 16 steps studied by <Cite k="toussaint2013" />.
 
-*Sources. Euclidean rhythms are due to <Cite k="toussaint2005" />. The weights of the steps follow <Cite k="longuet-higgins1984" />. Nothing in this chapter is new. Full list in the [references](/references).*
+<ClassicRhythms />
+
+*Sources. Euclidean rhythms and their list of traditional examples are due to <Cite k="toussaint2005" />; the six rhythms of five events on 16 steps and their comparison follow <Cite k="toussaint2013" />. The weights of the steps follow <Cite k="longuet-higgins1984" />. Nothing in this chapter is new. Full list in the [references](/references).*
 
 *The detailed version of this chapter is in the [notes](/notes/grids-full).*

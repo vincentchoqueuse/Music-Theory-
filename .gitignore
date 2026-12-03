@@ -26,3 +26,6 @@ midi/*
 .DS_Store
 /.vitepress/
 /.claude/
+
+# review comments (local, see docs/.vitepress/review.ts)
+/review/

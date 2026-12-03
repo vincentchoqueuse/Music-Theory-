@@ -1,4 +1,4 @@
-# 15. Projections
+# 16. Projections
 
 Every chapter used the same operation: send something to the nearest element
 of a set. Chapter 2 did it for one value and the integers. This last chapter
@@ -40,8 +40,8 @@ periodicities listed in $\mathcal K$, and removes the rest.
 
 **The patterns with $K$ ones.** Call $\mathcal B_{N,K}$ the set of all
 patterns of $N$ steps with exactly $K$ ones. The closest one to $\mathbf u$
-puts its ones on the $K$ largest samples of $\mathbf u$: it is the threshold
-on the samples of chapter 12, with its level set for $K$ events.
+puts its ones on the $K$ largest samples of $\mathbf u$: it is the gate
+of chapter 5, with its level set for $K$ events.
 
 ## Step 3: chain them
 
@@ -74,17 +74,50 @@ Try these:
 
 ## Step 4: projector or margin?
 
-Chapter 12 described several voices with one shared matrix $\mathbf H$, a
+Chapter 13 described several voices with one shared matrix $\mathbf H$, a
 *bank* whose columns are oscillators. There the weights were found by linear
 programming, which does not minimise a distance: it maximises the *margin*,
 the gap between the samples that must become ones and those that must become
 zeros. Is the plain projector $\mathbf P_{\mathbf H}$ enough?
 
-On the corpus of chapter 12, with the same banks, the projector recovers 70
+On the corpus of chapter 13, with the same banks, the projector recovers 70
 of the 75 voices. And the smallest banks that work with the projector alone
 need 75 oscillators in total, against 76: the projector is just as
 economical. The several-voice model can therefore be written with projections
 only.
+
+## Step 5: one machine for the latent and the grid
+
+Chapter 5 wrote the latent as a state moved by a matrix,
+$\mathbf s[n] = \mathbf A\,\mathbf s[n-1]$, read by a decision. The grid
+stayed a separate object, given in advance. It need not be.
+
+**The latent is a rotation.** For a sinusoid with $K$ periods per cycle, the
+state is a point of the unit circle, and $\mathbf A$ turns it by the angle
+$\omega = 2\pi K/N$:
+
+$$
+\mathbf s[n] = \begin{bmatrix} \cos \omega (n - \varphi) \\ \sin \omega (n - \varphi) \end{bmatrix},
+\qquad
+\mathbf A = \begin{bmatrix} \cos\omega & -\sin\omega \\ \sin\omega & \cos\omega \end{bmatrix} .
+$$
+
+The number of events is in $\mathbf A$, the offset $\varphi$ in the first
+state $\mathbf s[0]$.
+
+**The grid is a faster rotation.** The sinusoid $\cos(2\pi t)$, one period
+per step, has its crests at the integers. A detector of tops that follows it
+in continuous time sends one pulse per step: it is the clock. Grid and
+latent are then the same object at two speeds, $N$ and $K$ periods per
+cycle, and the projection of chapter 2 moves each crest of the slow sinusoid
+to the nearest crest of the fast one.
+
+**The weights are slower clocks.** Take five clocks, with 16, 8, 4, 2 and 1
+periods per cycle of 16 steps. Step 8 carries a crest of four of them, step
+4 of three, an odd step of one only. The number of clocks with a crest on a
+step, minus one, is the weight of chapter 3. For 12 steps, the clocks 12, 6,
+3, 1 and the clocks 12, 4, 2, 1 give the two metres. Only the crests count:
+adding the five sinusoids and reading the sum does not give the weights.
 
 ## In music and telecom
 
@@ -95,7 +128,7 @@ only.
 | $P_{\mathcal B_{N,K}}$ | decision for a $K$-of-$N$ code | play the $K$ strongest places |
 | margin readout | maximum-margin detector | |
 
-*Sources. Orthogonal projectors and the linear model follow <Cite k="kay1993" />. The reading of the musical objects as chained projections is a proposal of this site. Full list in the [references](/references).*
+*Sources. Orthogonal projectors and the linear model follow <Cite k="kay1993" />. The state equation of step 5 is the one of <Cite k="kalman1960" />. The reading of the musical objects as chained projections, and of the grid as a clock of the same kind as the latent, are proposals of this site. Full list in the [references](/references).*
 
 *The detailed version of this chapter (projector properties, the table of
 compositions, the full telecom dictionary) is in the
