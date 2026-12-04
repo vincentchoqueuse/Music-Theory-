@@ -24,12 +24,17 @@ export default defineConfig({
     ],
     sidebar: [
       {
-        text: 'Foundations',
+        text: 'I. Quantisation: the traditional approach',
         items: [
           { text: '1. The model', link: '/guide/thesis' },
           { text: '2. Projection onto a lattice', link: '/guide/projection' },
           { text: '3. The time grid', link: '/guide/time-grid' },
           { text: '4. Periodic sounds and scales', link: '/guide/sound' },
+        ],
+      },
+      {
+        text: 'II. A signal and a decision',
+        items: [
           { text: '5. Event generators', link: '/guide/generators' },
           { text: '6. Oscillators that listen', link: '/guide/oscillators' },
         ],

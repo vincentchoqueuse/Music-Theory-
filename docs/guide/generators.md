@@ -11,10 +11,16 @@ machine are written together as one model with a state.
 
 The grid of $N$ steps sends one pulse per step, $n = 0, \ldots, N - 1$. The
 latent is a continuous signal $s(t)$, with the time $t$ counted in steps;
-at pulse $n$ only its sample $s[n] = s(n)$ is read. Nothing in a sample says
-where it comes from or where it goes: what has to be carried from one pulse
-to the next? The answer is a **state**, and the whole chain is written as a
-*state-space model*, in three lines:
+at pulse $n$ only its sample $s[n] = s(n)$ is read. A decision reads this
+sample and lets the pulse pass, $x[n] = 1$ and there is an event, or blocks
+it, $x[n] = 0$.
+
+<GateDiagram />
+
+Now write the three boxes as equations. Nothing in a sample says where it
+comes from or where it goes: what has to be carried from one pulse to the
+next? The answer is a **state**, and the whole chain is a *state-space
+model*, in three lines:
 
 $$
 \begin{aligned}
@@ -25,16 +31,31 @@ x[n] &= h\big(z[n-1],\, s[n]\big) && \text{the decision answers.}
 $$
 
 **The latent.** Its state is a vector $\mathbf s[n]$ whose first entry is
-the sample $s[n]$; the matrix $\mathbf A$ moves it by one step. For a
-sinusoid, the state is a point of a circle and $\mathbf A$ turns it by a
-fixed angle (chapter 16 writes it).
+the sample $s[n]$; the matrix $\mathbf A$ moves it by one step.
 
-**The decision.** It reads $s[n]$, may keep a memory $z[n]$ of the earlier
-pulses, and answers $x[n] = 1$, the pulse passes and there is an event, or
-$x[n] = 0$. Choosing a decision is choosing the two functions $g$ and $h$.
-The next steps study the two simplest choices.
+Take the latent used in all this chapter, a sinusoid with $K$ periods per
+cycle of $N$ steps. Between two pulses its angle grows by
+$\omega = 2\pi K/N$. Its state is a point of the circle of radius 1, and
+$\mathbf A$ is the matrix that turns a point by $\omega$:
 
-<GateDiagram />
+$$
+\mathbf s[n] = \begin{bmatrix} \cos(\omega n) \\ \sin(\omega n) \end{bmatrix} ,
+\qquad
+\mathbf A = \begin{bmatrix} \cos\omega & -\sin\omega \\ \sin\omega & \cos\omega \end{bmatrix} ,
+\qquad
+\mathbf s[0] = \begin{bmatrix} 1 \\ 0 \end{bmatrix} .
+$$
+
+The first entry is the sample, $s[n] = \cos(\omega n)$. The second entry
+is not heard, but it is needed: a cosine alone does not say whether it is
+going up or down, the pair does. The matrix holds the frequency, through
+$\omega$; the starting point $\mathbf s[0]$ holds the phase. For $N = 16$
+and $K = 5$, $\omega = 2\pi \cdot 5/16$: the point makes $5/16$ of a
+turn at each pulse, and is back at its start after 16 pulses and 5 turns.
+
+**The decision.** It reads $s[n]$ and may keep a memory $z[n]$ of the
+earlier pulses. Choosing a decision is choosing the two functions $g$ and
+$h$. The next steps study the two simplest choices.
 
 ## Step 2: a detector of tops
 
@@ -53,8 +74,6 @@ $$
 x[n-1] = \begin{cases} 1 & \text{if } s[n-2] \le s[n-1] \text{ and } s[n-1] > s[n] , \\ 0 & \text{otherwise.} \end{cases}
 $$
 
-<DetectorDiagram part="tops" />
-
 The answer given at pulse $n$ is about step $n - 1$: the detector knows a
 top one pulse late. The steps are on a circle: before step $0$ comes step
 $N - 1$.
@@ -64,11 +83,17 @@ where the difference between neighbours changes sign, that is where the
 product $(s[n-1] - s[n-2])\,(s[n] - s[n-1])$ is negative or zero; the sign
 of the last difference then says which of the two it is.
 
-Take for latent a sinusoid with $K$ periods per cycle,
+Take for latent the sinusoid of step 1, with $K$ periods per cycle and a
+crest at $t = \varphi$,
 
 $$
 s(t) = \cos\!\big(2\pi K\,(t - \varphi)/N\big) .
 $$
+
+Here is the rule at work on it, pulse by pulse, for $N = 16$, $K = 5$ and
+$\varphi = 0$:
+
+<DetectorDiagram part="tops" />
 
 Its crests are at $t = \varphi + n\,N/K$, $n = 0, \ldots, K - 1$: the $K$
 evenly spaced points of chapter 2. Around each crest, the highest sample is

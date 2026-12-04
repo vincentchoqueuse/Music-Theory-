@@ -161,14 +161,7 @@ onBeforeUnmount(stop)
         <text :x="fx(hz)" :y="SH - 4" font-size="12" text-anchor="middle" fill="var(--vp-c-text-3)">{{ hz }}{{ m === hzTicks.length - 1 ? ' Hz' : '' }}</text>
       </g>
     </svg>
-    <svg v-if="!curve" :viewBox="`0 0 ${W} ${TH}`" width="100%">
-      <rect v-for="(t, m) in marks.slice(0, -1)" :key="'p' + m" v-show="m % 2 === 0" :x="sx(t)" :y="4" :width="sx(commonT) - sx(0)" :height="TH - 26"
-        fill="var(--lg-onset)" fill-opacity="0.08" />
-      <line v-for="(t, m) in marks" :key="'m' + m" :x1="sx(t)" :y1="4" :x2="sx(t)" :y2="TH - 22" stroke="var(--lg-onset)" stroke-width="1.5" />
-      <path :d="sumPath" fill="none" stroke="var(--vp-c-text-1)" stroke-width="1.6" />
-      <text :x="PL" :y="TH - 4" font-size="12" fill="var(--vp-c-text-3)">the sum over 40 ms<template v-if="frac"> · it repeats every {{ frac.q }} period{{ frac.q > 1 ? 's' : '' }} of f</template><template v-else> · no short common period</template></text>
-    </svg>
-    <svg v-else :viewBox="`0 0 ${W} ${CH}`" width="100%" style="cursor:pointer" @click="pick">
+    <svg v-if="curve" :viewBox="`0 0 ${W} ${CH}`" width="100%" style="cursor:pointer" @click="pick">
       <line :x1="rx(RMIN)" :y1="CH - CB" :x2="rx(RMAX)" :y2="CH - CB" stroke="var(--lg-grid)" />
       <g v-for="tk in ticks" :key="tk.label">
         <line :x1="rx(tk.r)" :y1="CT" :x2="rx(tk.r)" :y2="CH - CB + 5" stroke="var(--vp-c-divider)" />
@@ -181,8 +174,7 @@ onBeforeUnmount(stop)
       <text :x="PL" :y="CT + 2" font-size="12" font-style="italic" fill="var(--vp-c-text-2)">c(ρ)</text>
     </svg>
     <div class="caption" v-if="!curve">Blue, upward: the components of the first sound. Orange, downward: those of the second.
-      Green: two lines at the same frequency, they add. Red: two lines close but distinct, they clash. Below: the sum
-      of the two sounds, with its common period when there is one.</div>
+      Green: two lines at the same frequency, they add. Red: two lines close but distinct, they clash.</div>
     <div class="caption" v-else>Top: the two spectra, as before. Bottom: the cost c(ρ) for every ratio between 1/2 and 2.
       It is low where lines coincide and high where they are close but distinct. H is the number of components of each sound.</div>
   </div>

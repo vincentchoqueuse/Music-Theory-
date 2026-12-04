@@ -14,12 +14,12 @@ state every $T$ seconds. Its sound is **periodic**, with **period** $T$ and
 *pitch*: low for a small $f$, high for a large one. A sound with a definite
 frequency is a *note*.
 
-<HarmonicSound />
+<PeriodFigure />
 
 ## Step 2: a sum of sinusoids
 
 The three signals above have the same period but not the same shape, and
-they do not sound alike. A signal of frequency $f$ is a sum of sinusoids at
+they do not sound alike: the widget below plays them. A signal of frequency $f$ is a sum of sinusoids at
 the multiples of $f$ (Fourier):
 
 $$
@@ -86,41 +86,43 @@ of 19.6 from one.
 
 <ScaleCircle />
 
-Each of the 12 sounds has a name. Seven have a name of their own,
-C D E F G A B. The five others are named after a neighbour, with ♯
-(*sharp*) for $+1$ and ♭ (*flat*) for $-1$. By convention $r = 9$ is at
-440 Hz.
+## Step 6: the names of the notes, the keyboard, the staff
 
-| $r$ | name | name in French | chain of $3/2$ (Hz) | equal steps (Hz) |
-|---|---|---|---|---|
-| 0 | C | do | 261.63 | 261.63 |
-| 1 | C♯ or D♭ | do♯ or ré♭ | 279.38 | 277.18 |
-| 2 | D | ré | 294.33 | 293.66 |
-| 3 | D♯ or E♭ | ré♯ or mi♭ | 314.31 | 311.13 |
-| 4 | E | mi | 331.12 | 329.63 |
-| 5 | F | fa | 353.59 | 349.23 |
-| 6 | F♯ or G♭ | fa♯ or sol♭ | 372.51 | 369.99 |
-| 7 | G | sol | 392.44 | 392.00 |
-| 8 | G♯ or A♭ | sol♯ or la♭ | 419.07 | 415.30 |
-| 9 | A | la | 441.49 | 440.00 |
-| 10 | A♯ or B♭ | la♯ or si♭ | 471.46 | 466.16 |
-| 11 | B | si | 496.68 | 493.88 |
+The 12 sounds were numbered $r = 0, \ldots, 11$. Musicians do not use
+these numbers: each sound has a name, an instrument shows it as a key, and
+a score writes it on lines. This step gives the three, in that order.
 
-After 12 steps the circle starts again one octave higher. A position on the
-whole axis is $n = 12\,q + r$ (chapter 2), the table is $q = 4$, and
+**The names.** Seven sounds have a name of their own, the letters
+C D E F G A B (in French do ré mi fa sol la si). They are the remainders
+$0, 2, 4, 5, 7, 9, 11$. The five others are named after a neighbour: ♯
+(*sharp*) means $+1$ and ♭ (*flat*) means $-1$, so $r = 1$ is C♯, or D♭.
+By convention the A is at 440 Hz.
+
+<ScaleCircle names />
+
+**The octave.** After 12 steps the circle starts again, one doubling
+higher, with the same names. A position on the whole axis is
+$n = 12\,q + r$ (chapter 2): $r$ gives the name and $q$ the *octave
+number*. The circle above is $q = 4$; its A is written A4. In equal steps,
 
 $$
-f[n] = 440 \cdot 2^{\,(n - 57)/12} .
+f[n] = 440 \cdot 2^{\,(n - 57)/12} ,
 $$
 
-This is the grid of pitch. Any frequency $f$ has a position
-$u = 57 + 12 \log_2(f / 440)$ in steps and is sent to the nearest one,
-$P(u)$, with an error $\varepsilon$, as in chapter 2.
+since A4 is $n = 12 \cdot 4 + 9 = 57$. This is the grid of pitch. Any
+frequency $f$ has a position $u = 57 + 12 \log_2(f / 440)$ in steps and is
+sent to the nearest one, $P(u)$, with an error $\varepsilon$, as in
+chapter 2.
+
+**The keyboard.** A piano has one key per step. The seven plain names are
+the white keys, the five others the black keys, and the same drawing
+repeats at every octave.
 
 <KeySet :steps="[0,1,2,3,4,5,6,7,8,9,10,11,12]" label="one key per step: white for the seven plain names, black for the five others" />
 
-On a written *score*, the five lines (the *staff*) hold the seven plain
-names, one per line or space. A ♯ or a ♭ is written beside the note.
+**The staff.** A written *score* uses five lines, the *staff*. The seven
+plain names take one place each, a line or a space, going up; a ♯ or a ♭
+is written beside the note.
 
 <StaffSteps />
 

@@ -35,9 +35,7 @@ $$
 Each digit answers one halving: $b_3$ says in which half of the cycle the
 step lies, $b_2$ in which half of that half, and so on. A step whose writing
 ends with zeros sits exactly on the boundary of several halvings. Count
-these final zeros and call the result the **weight** of the step:
-
-<BinarySteps />
+these final zeros and call the result the **weight** of the step.
 
 The weight orders the steps: step 0 (`0000`) first, then step 8 (`1000`),
 then 4 and 12, then the other even steps, then the odd ones. Listeners tend

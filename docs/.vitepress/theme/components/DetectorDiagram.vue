@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Schematics of the two decisions of chapter 5, drawn as signal-flow graphs.
 // part "gate": subtract the level, apply the unit step (with the graph of the step).
-// part "tops": the detector of tops on three samples (two delays, two comparisons, a level, an AND),
-//              and the same rule run pulse by pulse on the sinusoid with 5 periods on 16 steps.
+// part "tops": the rule of the detector of tops run pulse by pulse on the sinusoid with 5 periods on 16 steps
+//              (the signal-flow graph with two delays was removed at the author's request: too heavy to explain).
 import { computed, onUnmounted, ref } from 'vue'
 
 const props = withDefaults(defineProps<{ part?: 'gate' | 'tops' }>(), { part: 'tops' })
@@ -22,6 +22,11 @@ const t1 = computed(() => a.value <= b.value)
 const t2 = computed(() => b.value > c.value)
 const X = (n: number) => 50 + n * 40
 const Y = (v: number) => 62 - 40 * v
+// the continuous latent s(t) = cos(2 pi K t / N), drawn behind its samples
+const curve = Array.from({ length: 481 }, (_, m) => {
+  const u = -0.4 + (m / 480) * (N - 0.2)
+  return `${m ? 'L' : 'M'}${X(u).toFixed(1)},${Y(Math.cos((2 * Math.PI * K * u) / N)).toFixed(1)}`
+}).join(' ')
 const f = (v: number) => (Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2)).replace('-', '−')
 
 let timer: ReturnType<typeof setInterval> | undefined
@@ -87,64 +92,7 @@ onUnmounted(() => clearInterval(timer))
 
     <!-- ------------------------------------------------------------------ the detector of tops -->
     <template v-else>
-      <svg viewBox="0 0 700 300" width="100%">
-        <defs>
-          <marker id="det-arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--vp-c-text-2)" />
-          </marker>
-        </defs>
-        <g font-size="13" text-anchor="middle">
-          <!-- delay line -->
-          <text x="34" y="60" font-style="italic" font-weight="700" fill="var(--lg-latent)">s[n]</text>
-          <line x1="56" y1="55" x2="148" y2="55" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <rect x="150" y="35" width="100" height="40" rx="6" fill="none" stroke="var(--vp-c-text-2)" stroke-width="1.5" />
-          <text x="200" y="60" fill="var(--vp-c-text-1)">delay</text>
-          <line x1="250" y1="55" x2="328" y2="55" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <rect x="330" y="35" width="100" height="40" rx="6" fill="none" stroke="var(--vp-c-text-2)" stroke-width="1.5" />
-          <text x="380" y="60" fill="var(--vp-c-text-1)">delay</text>
-          <line x1="430" y1="55" x2="470" y2="55" stroke="var(--vp-c-text-2)" />
-          <text x="290" y="46" font-size="11" font-style="italic" fill="var(--lg-latent)">s[n−1]</text>
-          <text x="476" y="46" font-size="11" font-style="italic" fill="var(--lg-latent)">s[n−2]</text>
-          <path d="M150,22 L150,16 L430,16 L430,22" fill="none" stroke="var(--lg-grid)" />
-          <text x="290" y="11" font-size="11" fill="var(--vp-c-text-2)">memory: the last two samples</text>
-          <!-- taps -->
-          <circle cx="100" cy="55" r="3" fill="var(--vp-c-text-2)" />
-          <circle cx="290" cy="55" r="3" fill="var(--vp-c-text-2)" />
-          <path d="M100,55 L100,140 L148,140" fill="none" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <path d="M470,55 L470,140 L432,140" fill="none" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <line x1="290" y1="55" x2="290" y2="183" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <circle cx="290" cy="140" r="3" fill="var(--vp-c-text-2)" />
-          <line x1="290" y1="140" x2="252" y2="140" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <line x1="290" y1="140" x2="328" y2="140" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <!-- comparisons -->
-          <rect x="150" y="120" width="100" height="40" rx="6" fill="none" stroke="var(--lg-onset)" stroke-width="2" />
-          <text x="200" y="145" font-size="12" font-style="italic" fill="var(--vp-c-text-1)">s[n−1] &gt; s[n]</text>
-          <rect x="330" y="120" width="100" height="40" rx="6" fill="none" stroke="var(--lg-onset)" stroke-width="2" />
-          <text x="380" y="145" font-size="12" font-style="italic" fill="var(--vp-c-text-1)">s[n−2] ≤ s[n−1]</text>
-          <rect x="240" y="185" width="100" height="36" rx="6" fill="none" stroke="var(--lg-onset)" stroke-width="2" stroke-dasharray="5 3" />
-          <text x="290" y="208" font-size="12" font-style="italic" fill="var(--vp-c-text-1)">s[n−1] ≥ λ</text>
-          <text x="352" y="200" text-anchor="start" font-size="11" fill="var(--vp-c-text-2)">the level,</text>
-          <text x="352" y="214" text-anchor="start" font-size="11" fill="var(--vp-c-text-2)">added in step 3</text>
-          <text x="108" y="112" text-anchor="start" font-size="11" fill="var(--vp-c-text-2)">after: lower?</text>
-          <text x="462" y="112" text-anchor="end" font-size="11" fill="var(--vp-c-text-2)">before: not higher?</text>
-          <!-- AND -->
-          <path d="M200,160 L200,268 L238,268" fill="none" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <path d="M380,160 L380,236 L460,236 L460,268 L342,268" fill="none" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <line x1="290" y1="221" x2="290" y2="248" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <rect x="240" y="250" width="100" height="36" rx="18" fill="none" stroke="var(--lg-onset)" stroke-width="2" />
-          <text x="290" y="273" font-weight="700" fill="var(--lg-onset)">all true?</text>
-          <!-- output -->
-          <path d="M290,286 L290,296 L520,296 L520,268 L538,268" fill="none" stroke="var(--vp-c-text-2)" marker-end="url(#det-arr-t)" />
-          <rect x="540" y="243" width="145" height="50" rx="8" fill="var(--lg-onset)" fill-opacity="0.12" stroke="var(--lg-onset)" stroke-width="2" />
-          <text x="612" y="265" font-style="italic" font-weight="700" fill="var(--vp-c-text-1)">x[n−1]</text>
-          <text x="612" y="283" font-size="11" fill="var(--vp-c-text-2)">1: step n−1 is a top</text>
-        </g>
-      </svg>
-      <div class="caption">The detector of tops as a signal-flow graph. Each "delay" keeps a sample for one pulse, so three
-        samples in a row are available at once. Two comparisons say whether the middle one is a top; the answer is about step
-        <i>n</i> − 1.</div>
-
-      <div class="controls" style="margin-top: 14px">
+      <div class="controls">
         <label>pulse <i>n</i> <input type="range" min="0" :max="N - 1" step="1" v-model.number="pulse" style="width:200px" /> {{ pulse }}</label>
         <button @click="toggle">{{ playing ? '❚❚ pause' : '▶ play' }}</button>
       </div>
@@ -153,6 +101,8 @@ onUnmounted(() => clearInterval(timer))
         <rect v-for="d in [2, 1, 0]" :key="'w' + d" :x="X(mod(pulse - d)) - 18" y="12" width="36" height="104" rx="6"
           :fill="d === 1 ? 'var(--lg-onset)' : 'var(--lg-grid)'" :fill-opacity="d === 1 ? 0.16 : 0.12" />
         <line x1="30" :y1="Y(0)" x2="670" :y2="Y(0)" stroke="var(--lg-grid)" />
+        <path :d="curve" fill="none" stroke="var(--lg-latent)" stroke-width="1.5" stroke-opacity="0.55" />
+        <text x="672" :y="Y(1) + 4" font-size="12" font-style="italic" text-anchor="end" fill="var(--lg-latent)">s(t)</text>
         <g v-for="n in N" :key="'s' + n">
           <line :x1="X(n - 1)" :y1="Y(0)" :x2="X(n - 1)" :y2="Y(s[n - 1])" stroke="var(--lg-latent)" stroke-width="2" />
           <circle :cx="X(n - 1)" :cy="Y(s[n - 1])" r="4.5" fill="var(--lg-latent)" />
@@ -183,8 +133,9 @@ onUnmounted(() => clearInterval(timer))
           </text>
         </g>
       </svg>
-      <div class="caption">The same rule, pulse by pulse, on the sinusoid with 5 periods on 16 steps. The three shaded samples are
-        the ones held at pulse <i>n</i>; the middle one is judged. The row of boxes is the answer written so far: after one
+      <div class="caption">The rule, pulse by pulse. Thin curve: the latent, a sinusoid with 5 periods on 16 steps; dots: its
+        samples, the only values the detector reads. The three shaded samples are the ones held at pulse <i>n</i>; the middle
+        one is judged. The row of boxes is the answer written so far: after one
         cycle, <code>x..x..x...x..x..</code> (step 15 is judged at pulse 0 of the next cycle).</div>
     </template>
   </div>

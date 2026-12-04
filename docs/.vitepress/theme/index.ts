@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 import DivisionRows from './components/DivisionRows.vue'
 import ClassicRhythms from './components/ClassicRhythms.vue'
 import GateDiagram from './components/GateDiagram.vue'
+import PeriodFigure from './components/PeriodFigure.vue'
 import DetectorDiagram from './components/DetectorDiagram.vue'
 import OscillatorListen from './components/OscillatorListen.vue'
 import OscillatorLoop from './components/OscillatorLoop.vue'
@@ -57,6 +58,7 @@ export default {
   enhanceApp({ app }) {
     app.component('DivisionRows', DivisionRows)
     app.component('GateDiagram', GateDiagram)
+    app.component('PeriodFigure', PeriodFigure)
     app.component('DetectorDiagram', DetectorDiagram)
     app.component('OscillatorListen', OscillatorListen)
     app.component('OscillatorLoop', OscillatorLoop)

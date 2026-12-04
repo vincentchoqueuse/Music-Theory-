@@ -23,7 +23,7 @@ Each symbol is defined in the chapter where it is first used. This table gathers
 | $s(t)$, $\lambda$ | the latent, a continuous signal; the level of the decision that creates the events | chapter 5 |
 | $\mathbf s[n]$, $\mathbf A$ | state of the latent at pulse $n$ (first entry $s[n]$) and the matrix that moves it by one step | chapter 5 |
 | $\operatorname{step}(v)$ | unit step: 1 if $v \ge 0$, else 0; the gate is $x[n] = \operatorname{step}(s[n] - \lambda)$ | chapter 5 |
-| $\omega$ | angle of one step for a sinusoid with $K$ periods, $2\pi K/N$ | chapter 16 |
+| $\omega$ | angle of one step for a sinusoid with $K$ periods, $2\pi K/N$ | chapter 5 |
 | $z[n]$ | memory of the decision after pulse $n$ | chapter 5 |
 | $\omega_k$, $\mathbf A_k$ | angle of one step for $k$ turns per cycle, $2\pi k/N$, and the matrix that turns a point by this angle | chapter 6 |
 | $\mathbf z_k[n]$, $\alpha$ | state of the oscillator of frequency $k$ (turns per cycle), a point of the plane; factor by which it shrinks at each step | chapter 6 |

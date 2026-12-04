@@ -27,17 +27,22 @@ data, find the simplest latent that produced it.
 
 ## The chapters
 
-The site is built in three stages.
+The site is built in four stages.
 
-1. **Foundations** (chapters 2 to 6). The projection is defined on plain
-   numbers. Then come the two grids of music and the reasons for their
-   sizes: 16 steps for time, 12 steps for height, the second after a look at
-   what a sound is. Last, the decision that turns a continuous signal into
-   events, and oscillators that build the signal from the events they hear.
-2. **Objects** (chapters 7 to 14). Even sets on these grids, the measures of
+1. **Quantisation, the traditional approach** (chapters 1 to 4). Ideal
+   positions are rounded to the nearest point of a grid. The projection is
+   defined on plain numbers; then come the two grids of music and the
+   reasons for their sizes: 16 steps for time, 12 steps for height, the
+   second after a look at what a sound is.
+2. **A signal and a decision** (chapters 5 and 6). The same events without
+   any rounding: a continuous signal is read at each step of a clock and a
+   decision lets an event through, or not. Then oscillators that build the
+   signal from the events they hear. Quantisation comes back as the
+   simplest case.
+3. **Objects** (chapters 7 to 14). Even sets on these grids, the measures of
    the distance to them, the maps that change them, noise, several
    instruments, chords.
-3. **The inverse problem** (chapters 15 and 16). From real files back to the
+4. **The inverse problem** (chapters 15 and 16). From real files back to the
    latent, and one formula for all the projections used.
 
 Each chapter takes one latent and one grid:
